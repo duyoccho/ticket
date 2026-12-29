@@ -43,6 +43,21 @@ def auth_headers(token: str) -> dict:
     return {
         "Authorization": token,
         "Content-Type": "application/json",
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    }
+
+
+def is_ticket_channel(channel: dict) -> bool:
+    ch_type = channel.get("type")
+    if ch_type not in (0, 11, 12):
+        return False
+
+    cat_id = (state["category_id"] or "").strip()
+    if cat_id and str(channel.get("parent_id") or "") != cat_id:
+        return False
+
+    prefix = (state["channel_prefix"] or "").strip().lower()
+    if prefix:
+        name = (channel.get("name") or "").lower()
+        return name.startswith(prefix)
+    return True
